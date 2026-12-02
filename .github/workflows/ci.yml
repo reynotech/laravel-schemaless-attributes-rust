@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      # Without laravel-rust in the graph, so without serde_json/arbitrary_precision.
+      - run: cargo test
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo package
+      - run: cargo package --list
+
+  driver:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        driver: [mysql, postgres, sqlite]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --all-targets --features ${{ matrix.driver }} -- -D warnings
+      # The MySQL tests are ignored: no server here.
+      - run: cargo test --features ${{ matrix.driver }}
+      - run: cargo doc --no-deps --features ${{ matrix.driver }}
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99
+      # rust-toolchain.toml says `stable`; the variable wins over it.
+      - run: cargo check
+        env:
+          RUSTUP_TOOLCHAIN: "1.99"
+      - run: cargo check --features mysql
+        env:
+          RUSTUP_TOOLCHAIN: "1.99"
+
+  oldest-laravel-rust:
+    # The query builder and approvals crates pin laravel-rust to exactly 0.1.0.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo generate-lockfile
+      - run: |
+          for crate in $(grep -o '^name = "laravel-rust[^"]*"' Cargo.lock | cut -d'"' -f2); do
+            cargo update -p "$crate" --precise 0.1.0 || true
+          done
+          cargo tree --features sqlite | grep 'laravel-rust'
+          ! cargo tree --features sqlite | grep -E 'laravel-rust[a-z-]* v0\.1\.[1-9]'
+      - run: cargo test --features sqlite
+      - run: cargo test --features mysql
+
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - run: cargo +nightly fuzz run paths -- -max_total_time=60
+      - run: cargo +nightly fuzz run deserialize -- -max_total_time=60
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories sources

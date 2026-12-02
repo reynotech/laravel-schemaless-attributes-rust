@@ -10,32 +10,71 @@ keywords = ["laravel", "json", "schemaless", "dot-notation", "attributes"]
 categories = ["data-structures", "encoding"]
 repository = "https://github.com/reynotech/laravel-schemaless-attributes-rust"
 readme = "README.md"
-exclude = ["tests/fixtures/php_oracle.json"]
+# An explicit list: the PHP oracle (a 1.4 MB fixture, its generator and the test that needs them) stays in the repository.
+include = [
+    "/src/**/*.rs",
+    "/tests/api.rs",
+    "/tests/limits.rs",
+    "/tests/numbers.rs",
+    "/tests/properties.rs",
+    "/tests/sql.rs",
+    "/tests/sqlite.rs",
+    "/tests/mysql.rs",
+    "/tests/postgres.rs",
+    "/benches/reads.rs",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE.md",
+]
 
 [lib]
 name = "schemaless_attributes"
 
 [features]
 # Use `Schemaless` as the type of a model field backed by a JSON column, and query it with `with_attributes`.
+# laravel-rust does not compile without a database driver: enable one below, or on your own `laravel` dependency.
 laravel = ["dep:laravel"]
+mysql = ["laravel", "laravel/database-mysql"]
+postgres = ["laravel", "laravel/database-postgres"]
+sqlite = ["laravel", "laravel/database-sqlite"]
 
 [dependencies]
 indexmap = "2"
 serde = "1"
-serde_json = { version = "1", features = ["preserve_order"] }
+# `float_roundtrip`: without it a float read from JSON can differ in its last digit from the one that was written.
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"], optional = true }
 
+# laravel-rust is deliberately not a development dependency: it turns on `serde_json/arbitrary_precision`, and the
+# core has to be tested without it too.
 [dev-dependencies]
-laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database-mysql"] }
+proptest = "1"
+serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [[test]]
-name = "mysql"
+name = "sql"
 required-features = ["laravel"]
+
+[[test]]
+name = "sqlite"
+required-features = ["sqlite"]
+
+[[test]]
+name = "mysql"
+required-features = ["mysql"]
+
+[[test]]
+name = "postgres"
+required-features = ["postgres"]
+
+[[bench]]
+name = "reads"
+harness = false
 
 [lints.rust]
 unsafe_code = "forbid"
 
 [package.metadata.docs.rs]
 # The framework needs a database driver to compile; the application chooses one, docs.rs uses MySQL.
-features = ["laravel", "laravel/database-mysql"]
+features = ["mysql"]

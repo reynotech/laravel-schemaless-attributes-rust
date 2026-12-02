@@ -71,5 +71,10 @@ fn every_operation_answers_and_stores_what_php_does() {
         }
     }
 
-    assert!(failures.is_empty(), "{} of {compared} operations differ from PHP:\n{}", failures.len(), failures.iter().take(12).cloned().collect::<Vec<_>>().join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} of {compared} operations differ from PHP:\n{}",
+        failures.len(),
+        failures.iter().take(12).cloned().collect::<Vec<_>>().join("\n")
+    );
 }

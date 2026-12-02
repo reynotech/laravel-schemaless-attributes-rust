@@ -13,7 +13,11 @@ set_error_handler(function ($level, $message) {
     throw new ErrorException($message, 0, $level);
 });
 
-$vendor = getenv('VENDOR') ?: '/Users/samuelcasas/Sites/reynohub/apps/backend/vendor';
+$vendor = getenv('VENDOR');
+if (! $vendor) {
+    fwrite(STDERR, "Set VENDOR to the vendor directory of a Laravel app that requires spatie/laravel-schemaless-attributes.\n");
+    exit(1);
+}
 require $vendor . '/autoload.php';
 
 use Illuminate\Database\Eloquent\Model;

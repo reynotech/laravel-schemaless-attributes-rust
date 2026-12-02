@@ -24,14 +24,14 @@ assert_eq!(config.to_json(), r#"{"printer":{"paper":{"size":"A4"},"copies":2}}"#
 
 ```toml
 [dependencies]
-laravel-schemaless-attributes = "0.1"
+laravel-schemaless-attributes = "0.2"
 ```
 
 To use it as the type of a model field in [Laravel for Rust](https://crates.io/crates/laravel-rust), enable the
 feature of your database. The framework does not compile without a driver.
 
 ```toml
-laravel-schemaless-attributes = { version = "0.1", features = ["mysql"] }  # or "postgres", or "sqlite"
+laravel-schemaless-attributes = { version = "0.2", features = ["mysql"] }  # or "postgres", or "sqlite"
 ```
 
 The `laravel` feature alone is for an application that already enables the driver on its own `laravel-rust`

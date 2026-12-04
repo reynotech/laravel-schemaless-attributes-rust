@@ -298,7 +298,7 @@ crate does not; very small and very large floats can also be spelled differently
 
 - A float read from JSON keeps every digit (`serde_json/float_roundtrip`).
 - `NaN` and infinity cannot be JSON and are stored as `null`, silently. PHP throws instead: check them first.
-- If anything in your application enables `serde_json/arbitrary_precision` (`laravel-rust` does), numbers keep their
+- If anything in your application enables `serde_json/arbitrary_precision` (`laravel-rust` 0.1 did; 0.2 does not, so turn it on yourself if you want this), numbers keep their
   original text: `1.50` stays `1.50` and differs from `1.5`, and huge integers are kept. A whole number written as a
   float (`2.0`) is still stored as an integer, but only when that integer is exactly what was written:
   `9007199254740993.0` and `10000000000000000.5` are left as they are. Without it they become the

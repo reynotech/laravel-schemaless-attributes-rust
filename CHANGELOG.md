@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-03
+
+### Breaking
+
+- The `laravel` feature now requires `laravel-rust` 0.2 (it was 0.1). There is no API change in this crate; a 0.1 application stays on 0.2.0.
+- `laravel-rust` 0.2 no longer turns on `serde_json/arbitrary_precision` (0.1 did, through its `laravel-rust-workflow`). Without it, numbers in JSON are read as floats: `1.50` becomes `1.5` and a huge integer loses its digits before this crate sees it. Enable the feature in your own `Cargo.toml` if you relied on that. The `laravel` test suite no longer assumes it.
+
 ## 0.2.0
 
 ### Behaviour changes

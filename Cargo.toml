@@ -1,6 +1,6 @@
 [package]
 name = "laravel-schemaless-attributes"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -43,7 +43,7 @@ indexmap = "2"
 serde = "1"
 # `float_roundtrip`: without it a float read from JSON can differ in its last digit from the one that was written.
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
-laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"], optional = true }
+laravel = { package = "laravel-rust", version = "0.2", default-features = false, features = ["database"], optional = true }
 
 # laravel-rust is deliberately not a development dependency: it turns on `serde_json/arbitrary_precision`, and the
 # core has to be tested without it too.
